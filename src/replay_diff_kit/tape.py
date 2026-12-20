@@ -47,8 +47,8 @@ def fnv1a_32_update(seed_state: int, text: str, grid: Optional[NodeGrid] = None)
     prime = active_grid.get_int("fnv1a_prime")
     bitmask = active_grid.get_int("fnv1a_bitmask")
     state = int(seed_state) & bitmask
-    for ch in str(text):
-        state ^= ord(ch)
+    for byte_val in str(text).encode("utf-8"):
+        state ^= byte_val
         state = (state * prime) & bitmask
     return state
 

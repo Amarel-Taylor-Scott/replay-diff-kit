@@ -48,9 +48,9 @@ export function canonicalJson(value) {
 
 export function fnv1aUpdate(hash, text, prime = FNV_PRIME) {
   let h = hash >>> 0;
-  const str = String(text);
-  for (let i = 0; i < str.length; i += 1) {
-    h ^= str.charCodeAt(i);
+  const bytes = new TextEncoder().encode(String(text));
+  for (let i = 0; i < bytes.length; i += 1) {
+    h ^= bytes[i];
     h = Math.imul(h, prime) >>> 0;
   }
   return h >>> 0;

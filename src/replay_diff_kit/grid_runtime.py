@@ -385,6 +385,9 @@ def resolve_default_grid_path() -> Path:
         if candidate.is_file():
             return candidate
         raise FileNotFoundError(f"REPLAY_DIFF_GRID_PATH does not exist: {candidate}")
+    pkg_candidate = Path(__file__).resolve().parent / "config" / "replay_grid.json"
+    if pkg_candidate.is_file():
+        return pkg_candidate
     repo_candidate = Path(__file__).resolve().parent.parent.parent / "config" / "replay_grid.json"
     if repo_candidate.is_file():
         return repo_candidate

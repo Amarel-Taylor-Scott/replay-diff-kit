@@ -28,8 +28,15 @@ dev = ["pytest>=7"]
 [project.scripts]
 replay-diff-kit = "replay_diff_kit.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["replay_diff_kit", "replay_diff_kit.config"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"replay_diff_kit.config" = "config"
+
+[tool.setuptools.package-data]
+"replay_diff_kit.config" = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
