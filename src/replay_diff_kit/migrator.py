@@ -285,6 +285,8 @@ def migrate_save_file(
     if must_backup:
         suffix = active_grid.get_str("backup_suffix")
         bk_path = Path(backup_path) if backup_path is not None else Path(f"{src}{suffix}")
+        if os.path.lexists(bk_path):
+            raise MigrationError(f"Refusing to overwrite existing backup file: {bk_path}")
         _atomic_write_bytes(bk_path, original_bytes)
         bk_digest = sha256_hex(bk_path.read_bytes())
         if not hmac.compare_digest(bk_digest.lower(), original_digest.lower()):

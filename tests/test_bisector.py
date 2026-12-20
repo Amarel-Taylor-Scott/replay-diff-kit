@@ -82,3 +82,14 @@ def test_bisect_with_probes_and_limit_enforcement() -> None:
     tight_grid = load_default_grid().with_overrides({"bisect_max_probes": 2})
     with pytest.raises(BisectError, match="exceeded limit"):
         bisect_with_probes(range(100), lambda t: t < 50, grid=tight_grid)
+
+
+def test_bisect_catches_reconverged_mid_trace_divergence() -> None:
+    base = {str(t): f"h{t}" for t in range(10)}
+    cand = dict(base)
+    cand["4"] = "diverged_4"
+    report = bisect_traces(base, cand)
+    assert report["diverged"] is True
+    assert report["first_divergent_tick"] == 4
+    assert report["preceding_matching_tick"] == 3
+    assert report["reason"] == "digest_mismatch_reconverged"

@@ -186,6 +186,15 @@ def bisect_traces(
         return base_digests[tick] == cand_digests[tick]
 
     result = bisect_with_probes(all_ticks, _matches, grid=active_grid)
+    reconverged = False
+    if not result["diverged"]:
+        for idx, tick in enumerate(all_ticks):
+            if not _matches(tick):
+                result["diverged"] = True
+                result["first_divergent_tick"] = tick
+                result["preceding_matching_tick"] = None if idx == 0 else all_ticks[idx - 1]
+                reconverged = True
+                break
     first_div = result["first_divergent_tick"]
     prev_match = result["preceding_matching_tick"]
 
@@ -219,6 +228,8 @@ def bisect_traces(
     result["preceding_digest"] = base_digests.get(prev_match) if prev_match is not None else None
     if base_d is None or cand_d is None:
         result["reason"] = "missing_tick_digest"
+    elif reconverged:
+        result["reason"] = "digest_mismatch_reconverged"
     else:
         result["reason"] = "digest_mismatch"
 

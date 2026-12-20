@@ -116,3 +116,13 @@ def test_rollback_safe_on_step_failure_and_write_failure(
     assert src.read_text(encoding="utf-8") == original_text
     leftover_tmps = [p for p in tmp_path.iterdir() if p.suffix == ".tmp"]
     assert leftover_tmps == []
+
+
+def test_refuses_to_overwrite_existing_backup(tmp_path: Path) -> None:
+    src = tmp_path / "save_v1.json"
+    src.write_text(json.dumps(_sample_v1(), indent=2), encoding="utf-8")
+    bak = tmp_path / "save_v1.json.bak"
+    bak.write_text("original_immutable_backup", encoding="utf-8")
+    with pytest.raises(MigrationError, match="Refusing to overwrite existing backup"):
+        migrate_save_file(src, dry_run=False)
+    assert bak.read_text(encoding="utf-8") == "original_immutable_backup"
