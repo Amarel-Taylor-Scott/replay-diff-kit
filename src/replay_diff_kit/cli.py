@@ -1,0 +1,131 @@
+"""Command-line interface for replay-diff-kit."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, List, Optional
+
+from .bisector import BisectError, bisect_traces
+from .grid_runtime import GridValidationError, NodeGrid, load_default_grid
+from .migrator import MigrationError, migrate_save_file
+from .snapshot_diff import SnapshotDiffError, diff_snapshots
+from .tape import TapeValidationError, validate_tape
+
+
+def _emit_json(payload: Any, grid: NodeGrid, stream: Any = None) -> None:
+    target = sys.stdout if stream is None else stream
+    indent = grid.get_int("json_indent_spaces")
+    target.write(json.dumps(payload, indent=indent, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _load_json_file(path_str: str) -> Any:
+    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="replay-diff-kit",
+        description="Deterministic replay tape validator, divergence bisector, snapshot diff viewer, and save-state migrator.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    validate_cmd = subparsers.add_parser("validate-tape", help="Validate an input tape schema and SHA-256 digest.")
+    validate_cmd.add_argument("tape_path", help="Path to input tape JSON file.")
+    validate_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    diff_cmd = subparsers.add_parser("diff-snapshots", help="Compute deterministic JSON leaf deltas between two snapshots.")
+    diff_cmd.add_argument("left_path", help="Baseline snapshot JSON path.")
+    diff_cmd.add_argument("right_path", help="Candidate snapshot JSON path.")
+    diff_cmd.add_argument("--epsilon", type=float, default=None, help="Optional numeric tolerance override.")
+    diff_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    bisect_cmd = subparsers.add_parser("bisect", help="Binary-search two tick->digest traces to locate the first divergent tick.")
+    bisect_cmd.add_argument("baseline_path", help="Baseline trace JSON path.")
+    bisect_cmd.add_argument("candidate_path", help="Candidate trace JSON path.")
+    bisect_cmd.add_argument("--baseline-snapshots", dest="base_snaps", default=None, help="Optional baseline tick->snapshot JSON path.")
+    bisect_cmd.add_argument("--candidate-snapshots", dest="cand_snaps", default=None, help="Optional candidate tick->snapshot JSON path.")
+    bisect_cmd.add_argument("--fail-on-divergence", action="store_true", help="Exit with mismatch code when divergence is found.")
+    bisect_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    migrate_cmd = subparsers.add_parser("migrate-save", help="Preview or apply ordered v1->v2->v3 save-state schema migrations.")
+    migrate_cmd.add_argument("source_path", help="Source save-state JSON path.")
+    migrate_cmd.add_argument("--output", dest="output_path", default=None, help="Optional output save-state JSON path.")
+    migrate_cmd.add_argument("--to-version", dest="target_version", type=int, default=None, help="Target save schema version.")
+    migrate_cmd.add_argument("--apply", action="store_true", help="Write migrated file atomically (default is dry-run preview).")
+    migrate_cmd.add_argument("--backup", dest="backup_path", default=None, help="Explicit backup file path.")
+    migrate_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    status_cmd = subparsers.add_parser("grid-status", help="Inspect the active Configuration Settings Grid and ledger state.")
+    status_cmd.add_argument("--regime", default=None, help="Optional regime name to inspect.")
+    status_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    return parser
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    grid = load_default_grid(args.grid_path)
+    ok_code = grid.get_int("exit_code_ok")
+    err_code = grid.get_int("exit_code_error")
+    mismatch_code = grid.get_int("exit_code_mismatch")
+
+    try:
+        if args.command == "grid-status":
+            selected = grid.select_regime(args.regime) if args.regime else grid
+            _emit_json(selected.status_summary(), selected)
+            return ok_code
+
+        if args.command == "validate-tape":
+            raw = _load_json_file(args.tape_path)
+            report = validate_tape(raw, grid=grid)
+            _emit_json(report, grid)
+            return ok_code
+
+        if args.command == "diff-snapshots":
+            left = _load_json_file(args.left_path)
+            right = _load_json_file(args.right_path)
+            report = diff_snapshots(left, right, grid=grid, epsilon=args.epsilon)
+            _emit_json(report, grid)
+            return ok_code
+
+        if args.command == "bisect":
+            base_trace = _load_json_file(args.baseline_path)
+            cand_trace = _load_json_file(args.candidate_path)
+            base_snaps = _load_json_file(args.base_snaps) if args.base_snaps else None
+            cand_snaps = _load_json_file(args.cand_snaps) if args.cand_snaps else None
+            report = bisect_traces(
+                base_trace,
+                cand_trace,
+                baseline_snapshots=base_snaps,
+                candidate_snapshots=cand_snaps,
+                grid=grid,
+            )
+            _emit_json(report, grid)
+            if args.fail_on_divergence and report["diverged"]:
+                return mismatch_code
+            return ok_code
+
+        if args.command == "migrate-save":
+            report = migrate_save_file(
+                args.source_path,
+                output_path=args.output_path,
+                target_version=args.target_version,
+                dry_run=not args.apply,
+                backup_path=args.backup_path,
+                grid=grid,
+            )
+            _emit_json(report, grid)
+            return ok_code
+
+    except TapeValidationError as exc:
+        _emit_json({"valid": False, "error": str(exc)}, grid)
+        return mismatch_code
+    except (BisectError, SnapshotDiffError, MigrationError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
+        _emit_json({"ok": False, "error": str(exc)}, grid, stream=sys.stderr)
+        return err_code
+
+    return err_code

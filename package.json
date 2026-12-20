@@ -1,0 +1,17 @@
+{
+  "name": "replay-diff-kit",
+  "version": "0.1.0",
+  "description": "Zero-dependency deterministic replay tape recorder and FNV-1a state-hash helper.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./js/replay_tape.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test js/replay_tape.test.mjs"
+  },
+  "dependencies": {}
+}

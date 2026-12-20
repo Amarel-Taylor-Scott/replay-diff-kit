@@ -1,0 +1,426 @@
+{
+  "schema_id": "replay_diff_node_grid_v1",
+  "generation": 1,
+  "active_cell_id": "cell_baseline_balanced",
+  "description": "Domain-agnostic multi-dimensional configuration grid governing replay tape validation, FNV-1a hashing parameters, snapshot diffing, binary-search divergence bisection, versioned save-state migration, and conformance gates.",
+  "parameters": {
+    "grid_ledger_lifecycle": {
+      "type": "choice",
+      "active": [
+        "represented",
+        "applicable",
+        "proposed",
+        "dispatched",
+        "evaluated",
+        "verified",
+        "promoted"
+      ],
+      "values": [
+        [
+          "represented",
+          "applicable",
+          "proposed",
+          "dispatched",
+          "evaluated",
+          "verified",
+          "promoted"
+        ]
+      ]
+    },
+    "expansion_step_multiplier": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 8,
+      "active": 2
+    },
+    "json_indent_spaces": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 8,
+      "active": 2
+    },
+    "digest_preview_chars": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 64,
+      "active": 12
+    },
+    "fnv1a_offset_basis": {
+      "type": "integer_range",
+      "low": 2166136261,
+      "high": 2166136261,
+      "active": 2166136261
+    },
+    "fnv1a_prime": {
+      "type": "integer_range",
+      "low": 16777619,
+      "high": 16777619,
+      "active": 16777619
+    },
+    "fnv1a_bitmask": {
+      "type": "integer_range",
+      "low": 4294967295,
+      "high": 4294967295,
+      "active": 4294967295
+    },
+    "fnv1a_dual_seed": {
+      "type": "integer_range",
+      "low": 2654435769,
+      "high": 2654435769,
+      "active": 2654435769
+    },
+    "fnv1a_hex_width": {
+      "type": "integer_range",
+      "low": 8,
+      "high": 16,
+      "active": 8
+    },
+    "hash_algorithm": {
+      "type": "choice",
+      "values": [
+        "fnv1a_32",
+        "fnv1a_dual64"
+      ],
+      "active": "fnv1a_32"
+    },
+    "digest_algorithm": {
+      "type": "choice",
+      "values": [
+        "sha256"
+      ],
+      "active": "sha256"
+    },
+    "hash_quantize_scale": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 100000,
+      "active": 100
+    },
+    "tape_schema_version": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 10,
+      "active": 1
+    },
+    "min_tick_rate_hz": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 60,
+      "active": 1
+    },
+    "default_tick_rate_hz": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 240,
+      "active": 60
+    },
+    "max_tick_rate_hz": {
+      "type": "integer_range",
+      "low": 10,
+      "high": 1000,
+      "active": 240
+    },
+    "chunk_frame_count": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 100000,
+      "active": 256
+    },
+    "max_tape_frames": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 10000000,
+      "active": 1000000
+    },
+    "max_tape_bytes": {
+      "type": "integer_range",
+      "low": 1024,
+      "high": 536870912,
+      "active": 67108864
+    },
+    "max_snapshot_depth": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 128,
+      "active": 32
+    },
+    "max_snapshot_entries": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 1000000,
+      "active": 100000
+    },
+    "max_diff_paths": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 100000,
+      "active": 1000
+    },
+    "numeric_diff_epsilon": {
+      "type": "float_range",
+      "low": 0.0,
+      "high": 1.0,
+      "active": 1e-06
+    },
+    "numeric_round_digits": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 12,
+      "active": 6
+    },
+    "midpoint_divisor": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 2,
+      "active": 2
+    },
+    "bisect_max_probes": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 256,
+      "active": 64
+    },
+    "bisect_max_ticks": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 100000000,
+      "active": 10000000
+    },
+    "bisect_timeout_ms": {
+      "type": "integer_range",
+      "low": 100,
+      "high": 600000,
+      "active": 30000
+    },
+    "ms_per_second": {
+      "type": "float_range",
+      "low": 1000.0,
+      "high": 1000.0,
+      "active": 1000.0
+    },
+    "min_save_schema_version": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 10,
+      "active": 1
+    },
+    "target_save_schema_version": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 10,
+      "active": 3
+    },
+    "save_schema_versions": {
+      "type": "choice",
+      "values": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "active": [
+        1,
+        2,
+        3
+      ]
+    },
+    "require_backup_on_migrate": {
+      "type": "boolean",
+      "active": true
+    },
+    "backup_suffix": {
+      "type": "choice",
+      "values": [
+        ".bak",
+        ".backup",
+        ".orig"
+      ],
+      "active": ".bak"
+    },
+    "exit_code_ok": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 0,
+      "active": 0
+    },
+    "exit_code_error": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 1,
+      "active": 1
+    },
+    "exit_code_mismatch": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 10,
+      "active": 2
+    },
+    "forbidden_naming_tokens": {
+      "type": "choice",
+      "values": [
+        [
+          "real_estate",
+          "mortgage",
+          "healthcare",
+          "hospital",
+          "clinic",
+          "patient",
+          "fintech",
+          "banking",
+          "payroll",
+          "invoice",
+          "ecommerce",
+          "hospitality",
+          "hotel",
+          "restaurant",
+          "airline",
+          "retail",
+          "parcel",
+          "permit",
+          "insurance",
+          "genomics",
+          "dungeon",
+          "dragon",
+          "wizard",
+          "zombie",
+          "mario",
+          "zelda",
+          "pokemon",
+          "minecraft"
+        ]
+      ],
+      "active": [
+        "real_estate",
+        "mortgage",
+        "healthcare",
+        "hospital",
+        "clinic",
+        "patient",
+        "fintech",
+        "banking",
+        "payroll",
+        "invoice",
+        "ecommerce",
+        "hospitality",
+        "hotel",
+        "restaurant",
+        "airline",
+        "retail",
+        "parcel",
+        "permit",
+        "insurance",
+        "genomics",
+        "dungeon",
+        "dragon",
+        "wizard",
+        "zombie",
+        "mario",
+        "zelda",
+        "pokemon",
+        "minecraft"
+      ]
+    },
+    "impure_js_tokens": {
+      "type": "choice",
+      "values": [
+        [
+          "Math.random",
+          "Date.now",
+          "performance.now",
+          "window.",
+          "document.",
+          "localStorage",
+          "sessionStorage",
+          "fetch(",
+          "XMLHttpRequest"
+        ]
+      ],
+      "active": [
+        "Math.random",
+        "Date.now",
+        "performance.now",
+        "window.",
+        "document.",
+        "localStorage",
+        "sessionStorage",
+        "fetch(",
+        "XMLHttpRequest"
+      ]
+    }
+  },
+  "constraints": [
+    {
+      "id": "tick_rate_upper_bound",
+      "kind": "greater_or_equal",
+      "left": "max_tick_rate_hz",
+      "right": "default_tick_rate_hz"
+    },
+    {
+      "id": "tick_rate_lower_bound",
+      "kind": "greater_or_equal",
+      "left": "default_tick_rate_hz",
+      "right": "min_tick_rate_hz"
+    },
+    {
+      "id": "tape_frames_cover_chunk",
+      "kind": "greater_or_equal",
+      "left": "max_tape_frames",
+      "right": "chunk_frame_count"
+    },
+    {
+      "id": "bisect_covers_tape_frames",
+      "kind": "greater_or_equal",
+      "left": "bisect_max_ticks",
+      "right": "max_tape_frames"
+    },
+    {
+      "id": "save_schema_monotonic_bounds",
+      "kind": "greater_or_equal",
+      "left": "target_save_schema_version",
+      "right": "min_save_schema_version"
+    }
+  ],
+  "regimes": {
+    "baseline_balanced": {
+      "cell_id": "cell_baseline_balanced",
+      "overrides": {}
+    },
+    "high_throughput_stream": {
+      "cell_id": "cell_stream_chunked",
+      "overrides": {
+        "chunk_frame_count": 2048,
+        "max_tape_frames": 4000000,
+        "max_tape_bytes": 134217728
+      }
+    },
+    "strict_precision": {
+      "cell_id": "cell_strict_dual64",
+      "overrides": {
+        "hash_algorithm": "fnv1a_dual64",
+        "numeric_diff_epsilon": 0.0,
+        "numeric_round_digits": 12
+      }
+    }
+  },
+  "ledger": {
+    "cell_baseline_balanced": {
+      "state": "verified",
+      "regime": "baseline_balanced",
+      "evidence": "Baseline pure-stdlib configuration validated against conformance gates.",
+      "cost_ms": 0.0
+    },
+    "cell_stream_chunked": {
+      "state": "represented",
+      "regime": "high_throughput_stream",
+      "evidence": "Declared high-throughput chunked regime cell.",
+      "cost_ms": 0.0
+    },
+    "cell_strict_dual64": {
+      "state": "applicable",
+      "regime": "strict_precision",
+      "evidence": "Declared zero-epsilon dual-lane FNV-1a regime cell.",
+      "cost_ms": 0.0
+    }
+  }
+}
