@@ -7,6 +7,7 @@ Zero third-party Python runtime dependencies, zero cloud or local-model calls, a
 ## Features
 
 - **Immutable input tapes**: Canonical frame-indexed JSON schema (`schema_version`, `seed`, `engine_version`, `tick_rate_hz`, strictly increasing `frames[]`, optional `metadata`) sealed with a SHA-256 `integrity_digest` verified in constant time.
+- **Cross-runtime RFC 8785 JCS & volatile-path exclusions**: Standalone pure-stdlib Python (`canonicalize_jcs`, `strip_volatile_paths`, `compute_jcs_digest`, `diff_after_volatile_strip`) and zero-dependency ESM JS (`js/jcs.mjs`) canonicalizers verified byte-for-byte over `config/jcs_parity_vectors.json` (UTF-16 code-unit key ordering, ECMAScript IEEE-754 number formatting, and wildcard volatile-path stripping such as `$.frames[*].wall_clock_ms`).
 - **Exact divergence bisector**: Binary search over two tick-to-digest traces (or callback predicate mode) reporting `first_divergent_tick`, `preceding_matching_tick`, exact `probe_count`, probe history, and leaf `snapshot_delta_paths` when snapshots are present. Accepts flat tick maps, `frames[]` lists, `tick`/`hash` (`canvas2d-loop-kit`), and `frame`/`stateHash` (`webgl3d-sandbox-kit`).
 - **Deterministic snapshot diff**: Sorted traversal of JSON snapshots reporting `added`, `removed`, and `changed` leaf paths with rounded `numeric_delta`, optional tolerance `epsilon`, bool-vs-int type distinction, and grid-enforced depth/entry/path limits.
 - **Versioned save-state migrator**: Ordered pure migration chain (`v1 -> v2 -> v3`) with atomic dry-run preview by default, verified backup copy requirement on `--apply`, atomic temp-file replacement, and rollback-safe failure handling.
@@ -31,6 +32,10 @@ replay-diff-kit validate-tape path/to/tape.json
 
 # Compare two JSON snapshots and report deterministic leaf deltas
 replay-diff-kit diff-snapshots left.json right.json --epsilon 0.000001
+
+# Emit RFC 8785 JCS canonical JSON and SHA-256 digest while stripping volatile paths
+replay-diff-kit canonicalize-jcs snapshot.json --use-default-exclusions
+replay-diff-kit canonicalize-jcs snapshot.json --exclude-path '$.frames[*].wall_clock_ms'
 
 # Binary-search two run traces for the exact first divergent tick
 replay-diff-kit bisect baseline_trace.json candidate_trace.json \
@@ -75,7 +80,7 @@ const sealed = await recorder.exportSealedTape();
 
 ```bash
 PYTHONPATH=src python3 -m pytest -q
-node --test js/replay_tape.test.mjs
+node --test js/replay_tape.test.mjs js/jcs.test.mjs
 ```
 
 ## Conformance Gates

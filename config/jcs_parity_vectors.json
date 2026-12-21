@@ -1,0 +1,171 @@
+{
+  "schema_id": "replay_diff_jcs_parity_vectors_v1",
+  "description": "Shared cross-runtime RFC 8785 JCS and volatile-path exclusion vectors verified identically in Python and zero-dependency ESM JS.",
+  "canonical_vectors": [
+    {
+      "id": "rfc8785_ieee754_numbers",
+      "input": {
+        "neg_zero": -0.0,
+        "zero": 0,
+        "e20": 1e20,
+        "e21": 1e21,
+        "small_fixed": 1e-6,
+        "small_sci": 1e-7,
+        "neg_small_sci": -1e-7,
+        "fraction": 4.5,
+        "big_sci": 1e30
+      },
+      "expected": "{\"big_sci\":1e+30,\"e20\":100000000000000000000,\"e21\":1e+21,\"fraction\":4.5,\"neg_small_sci\":-1e-7,\"neg_zero\":0,\"small_fixed\":0.000001,\"small_sci\":1e-7,\"zero\":0}"
+    },
+    {
+      "id": "rfc8785_utf16_key_order",
+      "input": {
+        "\ufffd": "replacement",
+        "\ue000": "pua",
+        "\ud83d\ude00": "emoji_grin",
+        "\ud800\udc00": "linear_b",
+        "\u20ac": "euro",
+        "\r": "cr",
+        "1": "one",
+        "a": "alpha",
+        "\u0080": "control_pad",
+        "\ufb33": "hebrew"
+      },
+      "expected": "{\"\\r\":\"cr\",\"1\":\"one\",\"a\":\"alpha\",\"\u0080\":\"control_pad\",\"\u20ac\":\"euro\",\"\ud800\udc00\":\"linear_b\",\"\ud83d\ude00\":\"emoji_grin\",\"\ue000\":\"pua\",\"\ufb33\":\"hebrew\",\"\ufffd\":\"replacement\"}"
+    },
+    {
+      "id": "rfc8785_escapes_and_cjk",
+      "input": {
+        "controls": "\u0000\u0008\u000c\n\r\t\u001f",
+        "quotes": "\"\\/",
+        "cjk": "\u65e5\u672c\u8a9e\u4e2d\u6587\ud55c\uad6d\uc5b4"
+      },
+      "expected": "{\"cjk\":\"\u65e5\u672c\u8a9e\u4e2d\u6587\ud55c\uad6d\uc5b4\",\"controls\":\"\\u0000\\b\\f\\n\\r\\t\\u001f\",\"quotes\":\"\\\"\\\\/\"}"
+    }
+  ],
+  "volatile_exclusion_vectors": [
+    {
+      "id": "replay_tape_wall_clock_and_run_metadata",
+      "volatile_paths": [
+        "$.timestamp",
+        "$.runtime_ms",
+        "$.metadata.run_id",
+        "$.frames[*].wall_clock_ms"
+      ],
+      "left": {
+        "schema_version": 1,
+        "seed": 42071,
+        "timestamp": "2026-12-21T00:00:01Z",
+        "runtime_ms": 14.25,
+        "metadata": {
+          "lane": "alpha",
+          "run_id": "run_left_001"
+        },
+        "frames": [
+          {
+            "tick": 0,
+            "wall_clock_ms": 1001.5,
+            "state": {
+              "x": 1.5,
+              "y": -0.0
+            }
+          },
+          {
+            "tick": 1,
+            "wall_clock_ms": 1018.2,
+            "state": {
+              "x": 2.5,
+              "y": 0.000001
+            }
+          }
+        ]
+      },
+      "right": {
+        "frames": [
+          {
+            "state": {
+              "y": 0,
+              "x": 1.5
+            },
+            "tick": 0,
+            "wall_clock_ms": 9999.1
+          },
+          {
+            "state": {
+              "y": 1e-6,
+              "x": 2.5
+            },
+            "tick": 1,
+            "wall_clock_ms": 10042.8
+          }
+        ],
+        "metadata": {
+          "run_id": "run_right_999",
+          "lane": "alpha"
+        },
+        "runtime_ms": 88.75,
+        "seed": 42071,
+        "schema_version": 1,
+        "timestamp": "2026-12-21T01:30:00Z"
+      },
+      "expected": "{\"frames\":[{\"state\":{\"x\":1.5,\"y\":0},\"tick\":0},{\"state\":{\"x\":2.5,\"y\":0.000001},\"tick\":1}],\"metadata\":{\"lane\":\"alpha\"},\"schema_version\":1,\"seed\":42071}"
+    },
+    {
+      "id": "nested_entity_ephemeral_fields",
+      "volatile_paths": [
+        "$.entities[*].ephemeral.last_seen",
+        "$.entities[*].ephemeral.worker_pid",
+        "$.host"
+      ],
+      "left": {
+        "host": "node-a",
+        "tick": 12,
+        "entities": [
+          {
+            "id": "e1",
+            "energy": 1e20,
+            "ephemeral": {
+              "last_seen": 100,
+              "worker_pid": 4412,
+              "tag": "stable"
+            }
+          },
+          {
+            "id": "e2",
+            "energy": 1e-7,
+            "ephemeral": {
+              "last_seen": 101,
+              "worker_pid": 4412,
+              "tag": "stable"
+            }
+          }
+        ]
+      },
+      "right": {
+        "host": "node-b",
+        "tick": 12,
+        "entities": [
+          {
+            "id": "e1",
+            "energy": 100000000000000000000,
+            "ephemeral": {
+              "last_seen": 555,
+              "worker_pid": 9901,
+              "tag": "stable"
+            }
+          },
+          {
+            "id": "e2",
+            "energy": 0.0000001,
+            "ephemeral": {
+              "last_seen": 556,
+              "worker_pid": 9901,
+              "tag": "stable"
+            }
+          }
+        ]
+      },
+      "expected": "{\"entities\":[{\"energy\":100000000000000000000,\"ephemeral\":{\"tag\":\"stable\"},\"id\":\"e1\"},{\"energy\":1e-7,\"ephemeral\":{\"tag\":\"stable\"},\"id\":\"e2\"}],\"tick\":12}"
+    }
+  ]
+}

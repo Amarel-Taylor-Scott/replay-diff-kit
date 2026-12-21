@@ -347,6 +347,132 @@
         "fetch(",
         "XMLHttpRequest"
       ]
+    },
+    "jcs_min_scientific_exp_inclusive": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 64,
+      "active": 21
+    },
+    "jcs_max_small_scientific_exp_exclusive": {
+      "type": "integer_range",
+      "low": -32,
+      "high": -1,
+      "active": -6
+    },
+    "jcs_control_char_limit": {
+      "type": "integer_range",
+      "low": 32,
+      "high": 32,
+      "active": 32
+    },
+    "jcs_unicode_escape_width": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 8,
+      "active": 4
+    },
+    "jcs_surrogate_low": {
+      "type": "integer_range",
+      "low": 55296,
+      "high": 55296,
+      "active": 55296
+    },
+    "jcs_surrogate_high": {
+      "type": "integer_range",
+      "low": 57343,
+      "high": 57343,
+      "active": 57343
+    },
+    "jcs_max_nesting_depth": {
+      "type": "integer_range",
+      "low": 4,
+      "high": 256,
+      "active": 64
+    },
+    "jcs_separators": {
+      "type": "choice",
+      "values": [
+        [
+          ",",
+          ":"
+        ]
+      ],
+      "active": [
+        ",",
+        ":"
+      ]
+    },
+    "jcs_char_escape_map": {
+      "type": "choice",
+      "values": [
+        {
+          "\b": "\\b",
+          "\f": "\\f",
+          "\n": "\\n",
+          "\r": "\\r",
+          "\t": "\\t",
+          "\"": "\\\"",
+          "\\": "\\\\"
+        }
+      ],
+      "active": {
+        "\b": "\\b",
+        "\f": "\\f",
+        "\n": "\\n",
+        "\r": "\\r",
+        "\t": "\\t",
+        "\"": "\\\"",
+        "\\": "\\\\"
+      }
+    },
+    "volatile_path_prefix": {
+      "type": "choice",
+      "values": [
+        "$."
+      ],
+      "active": "$."
+    },
+    "volatile_wildcard_segment": {
+      "type": "choice",
+      "values": [
+        "*"
+      ],
+      "active": "*"
+    },
+    "volatile_list_wildcard_token": {
+      "type": "choice",
+      "values": [
+        "[*]"
+      ],
+      "active": "[*]"
+    },
+    "default_volatile_paths": {
+      "type": "choice",
+      "values": [
+        [
+          "$.timestamp",
+          "$.generated_at",
+          "$.updated_at",
+          "$.runtime_ms",
+          "$.pid",
+          "$.host",
+          "$.frames[*].wall_clock_ms",
+          "$.metadata.run_id",
+          "$.metadata.trace_id"
+        ]
+      ],
+      "active": [
+        "$.timestamp",
+        "$.generated_at",
+        "$.updated_at",
+        "$.runtime_ms",
+        "$.pid",
+        "$.host",
+        "$.frames[*].wall_clock_ms",
+        "$.metadata.run_id",
+        "$.metadata.trace_id"
+      ]
     }
   },
   "constraints": [

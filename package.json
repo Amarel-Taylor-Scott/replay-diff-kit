@@ -5,13 +5,14 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    ".": "./js/replay_tape.mjs"
+    ".": "./js/replay_tape.mjs",
+    "./jcs": "./js/jcs.mjs"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node --test js/replay_tape.test.mjs"
+    "test": "node --test js/replay_tape.test.mjs js/jcs.test.mjs"
   },
   "dependencies": {}
 }

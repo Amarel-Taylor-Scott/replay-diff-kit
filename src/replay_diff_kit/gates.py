@@ -223,28 +223,29 @@ class PureHelperContractGate:
     def scan_repo(self, repo_root: str | Path) -> List[GateViolation]:
         root = Path(repo_root)
         violations: List[GateViolation] = []
-        helper_path = root / "js" / "replay_tape.mjs"
-        if not helper_path.is_file():
-            violations.append(
-                GateViolation(
-                    gate=self.gate_name,
-                    path=str(helper_path),
-                    symbol="replay_tape.mjs",
-                    detail="Missing required pure JS helper module",
-                )
-            )
-        else:
-            stripped = _strip_js_comments(helper_path.read_text(encoding="utf-8"))
-            for token in self._grid.get_list("impure_js_tokens"):
-                if str(token) in stripped:
-                    violations.append(
-                        GateViolation(
-                            gate=self.gate_name,
-                            path=str(helper_path),
-                            symbol=str(token),
-                            detail="Impure runtime reference detected in pure JS helper",
-                        )
+        for helper_name in ("replay_tape.mjs", "jcs.mjs"):
+            helper_path = root / "js" / helper_name
+            if not helper_path.is_file():
+                violations.append(
+                    GateViolation(
+                        gate=self.gate_name,
+                        path=str(helper_path),
+                        symbol=helper_name,
+                        detail="Missing required pure JS helper module",
                     )
+                )
+            else:
+                stripped = _strip_js_comments(helper_path.read_text(encoding="utf-8"))
+                for token in self._grid.get_list("impure_js_tokens"):
+                    if str(token) in stripped:
+                        violations.append(
+                            GateViolation(
+                                gate=self.gate_name,
+                                path=str(helper_path),
+                                symbol=str(token),
+                                detail="Impure runtime reference detected in pure JS helper",
+                            )
+                        )
 
         package_json = root / "package.json"
         if not package_json.is_file():

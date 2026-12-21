@@ -10,6 +10,12 @@ from typing import Any, List, Optional
 
 from .bisector import BisectError, bisect_traces
 from .grid_runtime import GridValidationError, NodeGrid, load_default_grid
+from .jcs_canonical import (
+    JcsCanonicalizationError,
+    canonicalize_jcs,
+    compute_jcs_digest,
+    strip_volatile_paths,
+)
 from .migrator import MigrationError, migrate_save_file
 from .snapshot_diff import SnapshotDiffError, diff_snapshots
 from .tape import TapeValidationError, validate_tape
@@ -62,6 +68,12 @@ def build_parser() -> argparse.ArgumentParser:
     status_cmd.add_argument("--regime", default=None, help="Optional regime name to inspect.")
     status_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
 
+    jcs_cmd = subparsers.add_parser("canonicalize-jcs", help="Emit RFC 8785 JCS canonical JSON and SHA-256 digest with optional volatile-path exclusions.")
+    jcs_cmd.add_argument("input_path", help="Input JSON document path.")
+    jcs_cmd.add_argument("--exclude-path", dest="exclude_paths", action="append", default=None, help="Volatile path to strip (repeatable, e.g. $.frames[*].wall_clock_ms).")
+    jcs_cmd.add_argument("--use-default-exclusions", action="store_true", help="Strip the grid default_volatile_paths before canonicalization.")
+    jcs_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
     return parser
 
 
@@ -77,6 +89,29 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "grid-status":
             selected = grid.select_regime(args.regime) if args.regime else grid
             _emit_json(selected.status_summary(), selected)
+            return ok_code
+
+        if args.command == "canonicalize-jcs":
+            raw = _load_json_file(args.input_path)
+            if args.exclude_paths:
+                cleaned = strip_volatile_paths(raw, args.exclude_paths, grid=grid)
+                applied_paths = list(args.exclude_paths)
+            elif args.use_default_exclusions:
+                applied_paths = [str(p) for p in grid.get_list("default_volatile_paths")]
+                cleaned = strip_volatile_paths(raw, applied_paths, grid=grid)
+            else:
+                applied_paths = []
+                cleaned = raw
+            canonical_text = canonicalize_jcs(cleaned, grid=grid)
+            digest = compute_jcs_digest(cleaned, grid=grid)
+            _emit_json(
+                {
+                    "canonical_jcs": canonical_text,
+                    "excluded_paths": applied_paths,
+                    "sha256": digest,
+                },
+                grid,
+            )
             return ok_code
 
         if args.command == "validate-tape":
@@ -124,7 +159,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except TapeValidationError as exc:
         _emit_json({"valid": False, "error": str(exc)}, grid)
         return mismatch_code
-    except (BisectError, SnapshotDiffError, MigrationError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
+    except (BisectError, JcsCanonicalizationError, SnapshotDiffError, MigrationError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
         _emit_json({"ok": False, "error": str(exc)}, grid, stream=sys.stderr)
         return err_code
 

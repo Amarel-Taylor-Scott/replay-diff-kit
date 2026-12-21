@@ -4,6 +4,17 @@
  */
 
 export const FNV_OFFSET_BASIS = 0x811c9dc5;
+export {
+  DEFAULT_JCS_MAX_NESTING_DEPTH,
+  DEFAULT_VOLATILE_PATHS,
+  JcsCanonicalizationError,
+  canonicalizeJcs,
+  canonicalizeJcsBytes,
+  computeJcsDigestSha256,
+  formatJcsNumber,
+  formatJcsString,
+  stripVolatilePaths,
+} from "./jcs.mjs";
 export const FNV_PRIME = 0x01000193;
 export const FNV_DUAL_SEED = 0x9e3779b9;
 export const DEFAULT_TAPE_SCHEMA_VERSION = 1;
