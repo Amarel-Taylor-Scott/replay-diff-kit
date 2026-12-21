@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "replay-diff-kit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Domain-agnostic, pure-stdlib deterministic replay debugger, binary-search FNV-1a divergence bisector, snapshot diff viewer, and versioned save-state schema migrator."
 readme = "README.md"
 license = { text = "MIT" }
@@ -27,6 +27,9 @@ dev = ["pytest>=7"]
 
 [project.scripts]
 replay-diff-kit = "replay_diff_kit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Amarel-Taylor-Scott/replay-diff-kit"
 
 [tool.setuptools]
 packages = ["replay_diff_kit", "replay_diff_kit.config"]

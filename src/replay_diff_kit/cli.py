@@ -9,6 +9,12 @@ from pathlib import Path
 from typing import Any, List, Optional
 
 from .bisector import BisectError, bisect_traces
+from .computer_use_tape import (
+    ComputerUseTapeError,
+    bisect_computer_use_confidence_drift,
+    load_computer_use_tape_jsonl,
+    verify_computer_use_tape_chain,
+)
 from .delta_patch import DeltaPatchError, apply_delta_patch, build_reversible_delta, invert_delta_patch
 from .grid_runtime import GridValidationError, NodeGrid, load_default_grid
 from .jcs_canonical import (
@@ -97,6 +103,26 @@ def build_parser() -> argparse.ArgumentParser:
     import_cmd.add_argument("--tick-rate-hz", dest="tick_rate_hz", type=int, default=None, help="Optional tick rate Hz override.")
     import_cmd.add_argument("--output", dest="output_path", default=None, help="Optional output sealed tape JSON path.")
     import_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    vcu_cmd = subparsers.add_parser(
+        "verify-cu-tape",
+        help="Verify a Computer-Use computer_use_tape.jsonl RFC 8785 JCS hash chain and 0-100 confidence posture.",
+    )
+    vcu_cmd.add_argument("tape_path", help="Path to computer_use_tape.jsonl file.")
+    vcu_cmd.add_argument("--usable-floor", dest="usable_floor", type=float, default=None, help="Usable confidence floor (0-100).")
+    vcu_cmd.add_argument("--fail-on-below-floor", action="store_true", help="Exit with mismatch code if any step falls below floor.")
+    vcu_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    bcu_cmd = subparsers.add_parser(
+        "bisect-cu-drift",
+        help="Binary-search two Computer-Use JCS tapes to pinpoint the first stage with 0-100 confidence drift.",
+    )
+    bcu_cmd.add_argument("baseline_path", help="Baseline computer_use_tape.jsonl path.")
+    bcu_cmd.add_argument("candidate_path", help="Candidate computer_use_tape.jsonl path.")
+    bcu_cmd.add_argument("--drift-threshold", dest="drift_threshold", type=float, default=None, help="Max allowed 0-100 confidence drop.")
+    bcu_cmd.add_argument("--usable-floor", dest="usable_floor", type=float, default=None, help="Usable confidence floor (0-100).")
+    bcu_cmd.add_argument("--fail-on-drift", action="store_true", help="Exit with mismatch code when stage drift is detected.")
+    bcu_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
 
     return parser
 
@@ -227,10 +253,39 @@ def main(argv: Optional[List[str]] = None) -> int:
             _emit_json(tape_dict, grid)
             return ok_code
 
+        if args.command == "verify-cu-tape":
+            steps = load_computer_use_tape_jsonl(Path(args.tape_path), grid=grid)
+            report = verify_computer_use_tape_chain(
+                steps,
+                usable_floor_override=args.usable_floor,
+                grid=grid,
+            )
+            _emit_json(report, grid)
+            if not report["chain_valid"]:
+                return mismatch_code
+            if args.fail_on_below_floor and report["analog_confidence_summary"]["below_floor_step_count"] > 0:
+                return mismatch_code
+            return ok_code
+
+        if args.command == "bisect-cu-drift":
+            base_steps = load_computer_use_tape_jsonl(Path(args.baseline_path), grid=grid)
+            cand_steps = load_computer_use_tape_jsonl(Path(args.candidate_path), grid=grid)
+            report = bisect_computer_use_confidence_drift(
+                base_steps,
+                cand_steps,
+                drift_threshold_0_100=args.drift_threshold,
+                usable_floor_override=args.usable_floor,
+                grid=grid,
+            )
+            _emit_json(report, grid)
+            if args.fail_on_drift and (report["drift_detected"] or not report["candidate_chain_valid"]):
+                return mismatch_code
+            return ok_code
+
     except TapeValidationError as exc:
         _emit_json({"valid": False, "error": str(exc)}, grid)
         return mismatch_code
-    except (BisectError, DeltaPatchError, JcsCanonicalizationError, SnapshotDiffError, MigrationError, TraceImportError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
+    except (BisectError, ComputerUseTapeError, DeltaPatchError, JcsCanonicalizationError, SnapshotDiffError, MigrationError, TraceImportError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
         _emit_json({"ok": False, "error": str(exc)}, grid, stream=sys.stderr)
         return err_code
 

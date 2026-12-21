@@ -12,6 +12,7 @@ Zero third-party Python runtime dependencies, zero cloud or local-model calls, a
 - **Deterministic snapshot diff**: Sorted traversal of JSON snapshots reporting `added`, `removed`, and `changed` leaf paths with rounded `numeric_delta`, optional tolerance `epsilon`, bool-vs-int type distinction, and grid-enforced depth/entry/path limits.
 - **Versioned save-state migrator**: Ordered pure migration chain (`v1 -> v2 -> v3`) with atomic dry-run preview by default, verified backup copy requirement on `--apply`, atomic temp-file replacement, and rollback-safe failure handling.
 - **Reversible RFC 8785 JCS Delta patches & OpenTelemetry span import**: Compile algebraically invertible JSON `Delta` patches (`build_reversible_delta`, `apply_delta_patch`, `invert_delta_patch`) sealed with constant-time pre/post JCS SHA-256 digests, and convert OpenTelemetry / OTLP (`resourceSpans` or flat span arrays) directly into SHA-256-sealed `InputTape` bundles (`spans_to_tape`) for `bisect_traces()`.
+- **Computer-Use `computer_use_tape.jsonl` RFC 8785 JCS verifier & `0-100%` stage confidence drift bisector**: Verify hash-chained `universal.computer_use_tape_step.v1` step tapes emitted by `org-brain-generator` `v0.11.0` (`verify_computer_use_tape_chain`, `seal_computer_use_tape`, `load_computer_use_tape_jsonl`) and binary-search two Computer-Use runs (`bisect_computer_use_confidence_drift`) to pinpoint the exact first stage dropping below the `70%` default usable confidence floor or regressing across visual/interaction/console/overflow/hygiene axes.
 - **Configuration Settings Grid**: All hash parameters (`fnv1a_offset_basis`, `fnv1a_prime`, `fnv1a_bitmask`, `fnv1a_dual_seed`, `fnv1a_hex_width`), limits, chunk size, timeout, schema versions, backup settings, and exit codes live in `config/replay_grid.json` governed by `NodeGrid`, `ParameterBounds`, and `GridLedger`.
 
 ## Installation
@@ -56,6 +57,12 @@ replay-diff-kit apply-delta after.json delta.json --invert
 
 # Convert OpenTelemetry / OTLP span JSON into a SHA-256-sealed replay tape
 replay-diff-kit import-span-trace otlp_spans.json --seed 42 --output imported_tape.json
+
+# Verify a Computer-Use computer_use_tape.jsonl RFC 8785 JCS hash chain and 0-100 confidence posture
+replay-diff-kit verify-cu-tape computer_use_tape.jsonl --usable-floor 70 --fail-on-below-floor
+
+# Binary-search two Computer-Use JCS tapes for the exact first stage with 0-100 confidence drift
+replay-diff-kit bisect-cu-drift baseline_cu_tape.jsonl candidate_cu_tape.jsonl --drift-threshold 10 --usable-floor 70 --fail-on-drift
 ```
 
 Exit codes are resolved from `config/replay_grid.json`:
@@ -98,6 +105,12 @@ node --test js/replay_tape.test.mjs js/jcs.test.mjs
 - `DomainAgnosticNamingGate`: filenames, Python symbols, and JSON keys/IDs use only universal computational terms.
 - `PureHelperContractGate`: `js/replay_tape.mjs` has no DOM/clock/random/network references and `package.json` keeps empty `dependencies`.
 - `ZeroEmDashGate`: prevents em-dash characters across source and documentation files.
+
+## Related Free Teleion Labs Ecosystem
+
+- [org-brain-generator (v0.11.0)](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Pure-stdlib MIT Analog `0-100` Epistemic Org Brain generator emitting RFC 8785 JCS `computer_use_tape.jsonl` journeys (`70%` default usable confidence floor).
+- [Teleion Labs 0-100 Analog Confidence & Contention Grader](https://teleionlabs.com/grader): Free continuous `0-100` epistemic confidence and contention evaluator.
+- [SKILL.md](SKILL.md) | [llms.txt](llms.txt) | [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md)
 
 ## License
 

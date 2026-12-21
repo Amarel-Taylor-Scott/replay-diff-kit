@@ -1,0 +1,18 @@
+# replay-diff-kit
+
+> Pure-stdlib deterministic simulation replay debugger, O(log N) FNV-1a divergence bisector, cross-runtime Python + ESM JS RFC 8785 JCS canonicalizer, Computer-Use computer_use_tape.jsonl JCS hash-chain verifier and 0-100% stage confidence drift bisector (70% default usable floor), reversible Delta patch compiler, and save-state migrator.
+
+## Entry Points
+
+- [README.md](README.md): Features, CLI usage, Node/browser ESM integration, conformance gates, and ecosystem links.
+- [SKILL.md](SKILL.md): Agent skill guide, Computer-Use tape verification and confidence-drift bisection workflow, and guardrails.
+- [config/replay_grid.json](config/replay_grid.json): Declarative Configuration Settings Grid governing FNV-1a, JCS, Computer-Use tape schema, 70% default usable confidence floor, and drift thresholds.
+- [src/replay_diff_kit/computer_use_tape.py](src/replay_diff_kit/computer_use_tape.py): `seal_computer_use_tape`, `load_computer_use_tape_jsonl`, `verify_computer_use_tape_chain`, and `bisect_computer_use_confidence_drift`.
+- [src/replay_diff_kit/jcs_canonical.py](src/replay_diff_kit/jcs_canonical.py) & [js/jcs.mjs](js/jcs.mjs): Cross-runtime RFC 8785 JCS canonicalizers.
+- [src/replay_diff_kit/bisector.py](src/replay_diff_kit/bisector.py) & [src/replay_diff_kit/delta_patch.py](src/replay_diff_kit/delta_patch.py): Binary-search trace bisector and reversible JCS Delta patches.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Deterministic replay, RFC 8785 JCS, and bisection prior art references.
+
+## Related Open-Source & Free Hosted Resources
+
+- [Computer-Use Set-of-Mark & JCS Journey Replay Studio](https://amarel-taylor-scott.github.io/playgrounds/computer-use-journey-studio/): Client-side browser playground for Set-of-Mark overlays, 0-100% analog confidence (70% default floor), and JCS replay tapes.
+- [Teleion Labs Free Remote Org Brain](https://app.teleionlabs.com/start): Free OAuth 2.1 Vector + Graph MCP Org Brain for multi-agent workflows.

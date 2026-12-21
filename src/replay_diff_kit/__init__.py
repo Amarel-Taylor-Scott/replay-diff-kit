@@ -1,6 +1,14 @@
 """Pure-stdlib deterministic replay debugger, divergence bisector, and save-state migrator."""
 
 from .bisector import BisectError, bisect_traces, bisect_with_probes
+from .computer_use_tape import (
+    ComputerUseTapeError,
+    bisect_computer_use_confidence_drift,
+    build_computer_use_tape_step,
+    load_computer_use_tape_jsonl,
+    seal_computer_use_tape,
+    verify_computer_use_tape_chain,
+)
 from .delta_patch import (
     DeltaPatchError,
     apply_delta_patch,
@@ -67,11 +75,12 @@ from .tape import (
 )
 from .trace_importer import TraceImportError, spans_to_tape
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",
     "BisectError",
+    "ComputerUseTapeError",
     "DeltaPatchError",
     "DomainAgnosticNamingGate",
     "GateViolation",
@@ -89,8 +98,10 @@ __all__ = [
     "ZeroEmDashGate",
     "ZeroHardcodedValuesAstGate",
     "apply_delta_patch",
+    "bisect_computer_use_confidence_drift",
     "bisect_traces",
     "bisect_with_probes",
+    "build_computer_use_tape_step",
     "build_reversible_delta",
     "build_tape",
     "canonical_json_bytes",
@@ -115,6 +126,7 @@ __all__ = [
     "format_jcs_string",
     "invert_delta_patch",
     "is_evidence_core_available",
+    "load_computer_use_tape_jsonl",
     "load_default_grid",
     "load_tape",
     "migrate_save_data",
@@ -122,10 +134,12 @@ __all__ = [
     "resolve_default_grid_path",
     "run_all_gates",
     "save_tape",
+    "seal_computer_use_tape",
     "seal_tape_jcs",
     "sha256_hex",
     "spans_to_tape",
     "strip_volatile_paths",
     "utf16_code_unit_sort_key",
     "validate_tape",
+    "verify_computer_use_tape_chain",
 ]

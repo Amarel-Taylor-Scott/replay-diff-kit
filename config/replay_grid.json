@@ -505,6 +505,77 @@
         "otel-span-importer-v1"
       ],
       "active": "otel-span-importer-v1"
+    },
+    "computer_use_tape_step_schema_id": {
+      "type": "choice",
+      "values": [
+        "universal.computer_use_tape_step.v1"
+      ],
+      "active": "universal.computer_use_tape_step.v1"
+    },
+    "computer_use_genesis_fill_char": {
+      "type": "choice",
+      "values": [
+        "0"
+      ],
+      "active": "0"
+    },
+    "computer_use_sha256_hex_length": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 64,
+      "active": 64
+    },
+    "computer_use_default_usable_confidence_0_100": {
+      "type": "float_range",
+      "low": 0.0,
+      "high": 100.0,
+      "active": 70.0
+    },
+    "computer_use_analog_scale_max": {
+      "type": "float_range",
+      "low": 100.0,
+      "high": 100.0,
+      "active": 100.0
+    },
+    "computer_use_confidence_drift_threshold_0_100": {
+      "type": "float_range",
+      "low": 0.0,
+      "high": 100.0,
+      "active": 10.0
+    },
+    "computer_use_round_digits": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 6,
+      "active": 2
+    },
+    "computer_use_max_tape_steps": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 100000,
+      "active": 10000
+    },
+    "computer_use_confidence_axes": {
+      "type": "choice",
+      "values": [
+        [
+          "step_confidence_0_100",
+          "visual_layout_confidence_0_100",
+          "interaction_confidence_0_100",
+          "console_cleanliness_0_100",
+          "overflow_free_confidence_0_100",
+          "analog_hygiene_confidence_0_100"
+        ]
+      ],
+      "active": [
+        "step_confidence_0_100",
+        "visual_layout_confidence_0_100",
+        "interaction_confidence_0_100",
+        "console_cleanliness_0_100",
+        "overflow_free_confidence_0_100",
+        "analog_hygiene_confidence_0_100"
+      ]
     }
   },
   "constraints": [
