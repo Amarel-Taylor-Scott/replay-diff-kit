@@ -473,6 +473,38 @@
         "$.metadata.run_id",
         "$.metadata.trace_id"
       ]
+    },
+    "max_delta_operations": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 1000000,
+      "active": 50000
+    },
+    "delta_schema_id": {
+      "type": "choice",
+      "values": [
+        "universal.reversible_delta_patch.v1"
+      ],
+      "active": "universal.reversible_delta_patch.v1"
+    },
+    "max_imported_spans": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 1000000,
+      "active": 100000
+    },
+    "default_imported_seed": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 2147483647,
+      "active": 0
+    },
+    "default_imported_engine_version": {
+      "type": "choice",
+      "values": [
+        "otel-span-importer-v1"
+      ],
+      "active": "otel-span-importer-v1"
     }
   },
   "constraints": [

@@ -1,6 +1,12 @@
 """Pure-stdlib deterministic replay debugger, divergence bisector, and save-state migrator."""
 
 from .bisector import BisectError, bisect_traces, bisect_with_probes
+from .delta_patch import (
+    DeltaPatchError,
+    apply_delta_patch,
+    build_reversible_delta,
+    invert_delta_patch,
+)
 from .gates import (
     DomainAgnosticNamingGate,
     GateViolation,
@@ -59,12 +65,14 @@ from .tape import (
     sha256_hex,
     validate_tape,
 )
+from .trace_importer import TraceImportError, spans_to_tape
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
     "BisectError",
+    "DeltaPatchError",
     "DomainAgnosticNamingGate",
     "GateViolation",
     "GridLedger",
@@ -77,10 +85,13 @@ __all__ = [
     "PureHelperContractGate",
     "SnapshotDiffError",
     "TapeValidationError",
+    "TraceImportError",
     "ZeroEmDashGate",
     "ZeroHardcodedValuesAstGate",
+    "apply_delta_patch",
     "bisect_traces",
     "bisect_with_probes",
+    "build_reversible_delta",
     "build_tape",
     "canonical_json_bytes",
     "canonical_json_rfc8785",
@@ -102,6 +113,7 @@ __all__ = [
     "format_diff_report",
     "format_jcs_number",
     "format_jcs_string",
+    "invert_delta_patch",
     "is_evidence_core_available",
     "load_default_grid",
     "load_tape",
@@ -112,6 +124,7 @@ __all__ = [
     "save_tape",
     "seal_tape_jcs",
     "sha256_hex",
+    "spans_to_tape",
     "strip_volatile_paths",
     "utf16_code_unit_sort_key",
     "validate_tape",

@@ -11,6 +11,7 @@ Zero third-party Python runtime dependencies, zero cloud or local-model calls, a
 - **Exact divergence bisector**: Binary search over two tick-to-digest traces (or callback predicate mode) reporting `first_divergent_tick`, `preceding_matching_tick`, exact `probe_count`, probe history, and leaf `snapshot_delta_paths` when snapshots are present. Accepts flat tick maps, `frames[]` lists, `tick`/`hash` (`canvas2d-loop-kit`), and `frame`/`stateHash` (`webgl3d-sandbox-kit`).
 - **Deterministic snapshot diff**: Sorted traversal of JSON snapshots reporting `added`, `removed`, and `changed` leaf paths with rounded `numeric_delta`, optional tolerance `epsilon`, bool-vs-int type distinction, and grid-enforced depth/entry/path limits.
 - **Versioned save-state migrator**: Ordered pure migration chain (`v1 -> v2 -> v3`) with atomic dry-run preview by default, verified backup copy requirement on `--apply`, atomic temp-file replacement, and rollback-safe failure handling.
+- **Reversible RFC 8785 JCS Delta patches & OpenTelemetry span import**: Compile algebraically invertible JSON `Delta` patches (`build_reversible_delta`, `apply_delta_patch`, `invert_delta_patch`) sealed with constant-time pre/post JCS SHA-256 digests, and convert OpenTelemetry / OTLP (`resourceSpans` or flat span arrays) directly into SHA-256-sealed `InputTape` bundles (`spans_to_tape`) for `bisect_traces()`.
 - **Configuration Settings Grid**: All hash parameters (`fnv1a_offset_basis`, `fnv1a_prime`, `fnv1a_bitmask`, `fnv1a_dual_seed`, `fnv1a_hex_width`), limits, chunk size, timeout, schema versions, backup settings, and exit codes live in `config/replay_grid.json` governed by `NodeGrid`, `ParameterBounds`, and `GridLedger`.
 
 ## Installation
@@ -47,6 +48,14 @@ replay-diff-kit migrate-save save_v1.json
 
 # Apply migration atomically with verified .bak backup copy
 replay-diff-kit migrate-save save_v1.json --apply --output save_v3.json
+
+# Compile, apply, and algebraically invert a JCS-preconditioned JSON Delta patch
+replay-diff-kit build-delta before.json after.json --output delta.json
+replay-diff-kit apply-delta before.json delta.json
+replay-diff-kit apply-delta after.json delta.json --invert
+
+# Convert OpenTelemetry / OTLP span JSON into a SHA-256-sealed replay tape
+replay-diff-kit import-span-trace otlp_spans.json --seed 42 --output imported_tape.json
 ```
 
 Exit codes are resolved from `config/replay_grid.json`:

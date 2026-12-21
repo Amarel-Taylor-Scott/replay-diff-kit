@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, List, Optional
 
 from .bisector import BisectError, bisect_traces
+from .delta_patch import DeltaPatchError, apply_delta_patch, build_reversible_delta, invert_delta_patch
 from .grid_runtime import GridValidationError, NodeGrid, load_default_grid
 from .jcs_canonical import (
     JcsCanonicalizationError,
@@ -19,6 +20,7 @@ from .jcs_canonical import (
 from .migrator import MigrationError, migrate_save_file
 from .snapshot_diff import SnapshotDiffError, diff_snapshots
 from .tape import TapeValidationError, validate_tape
+from .trace_importer import TraceImportError, spans_to_tape
 
 
 def _emit_json(payload: Any, grid: NodeGrid, stream: Any = None) -> None:
@@ -73,6 +75,28 @@ def build_parser() -> argparse.ArgumentParser:
     jcs_cmd.add_argument("--exclude-path", dest="exclude_paths", action="append", default=None, help="Volatile path to strip (repeatable, e.g. $.frames[*].wall_clock_ms).")
     jcs_cmd.add_argument("--use-default-exclusions", action="store_true", help="Strip the grid default_volatile_paths before canonicalization.")
     jcs_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    bdelta_cmd = subparsers.add_parser("build-delta", help="Compile a reversible RFC 8785 JCS-preconditioned JSON Delta patch.")
+    bdelta_cmd.add_argument("before_path", help="Baseline JSON document path.")
+    bdelta_cmd.add_argument("after_path", help="Target JSON document path.")
+    bdelta_cmd.add_argument("--invert", action="store_true", help="Emit the algebraic inverse patch (after -> before).")
+    bdelta_cmd.add_argument("--output", dest="output_path", default=None, help="Optional output patch JSON path.")
+    bdelta_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    adelta_cmd = subparsers.add_parser("apply-delta", help="Apply or invert-and-apply a reversible JSON Delta patch fail-closed.")
+    adelta_cmd.add_argument("document_path", help="Source JSON document path.")
+    adelta_cmd.add_argument("patch_path", help="Reversible delta patch JSON path.")
+    adelta_cmd.add_argument("--invert", action="store_true", help="Invert patch algebraically before applying.")
+    adelta_cmd.add_argument("--output", dest="output_path", default=None, help="Optional output JSON document path.")
+    adelta_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
+
+    import_cmd = subparsers.add_parser("import-span-trace", help="Convert OpenTelemetry / OTLP span traces into a SHA-256-sealed InputTape.")
+    import_cmd.add_argument("trace_path", help="OpenTelemetry / OTLP span JSON file path.")
+    import_cmd.add_argument("--seed", type=int, default=None, help="Optional integer seed override.")
+    import_cmd.add_argument("--engine-version", dest="engine_version", default=None, help="Optional engine version string.")
+    import_cmd.add_argument("--tick-rate-hz", dest="tick_rate_hz", type=int, default=None, help="Optional tick rate Hz override.")
+    import_cmd.add_argument("--output", dest="output_path", default=None, help="Optional output sealed tape JSON path.")
+    import_cmd.add_argument("--grid", dest="grid_path", default=None, help="Optional override grid JSON path.")
 
     return parser
 
@@ -156,11 +180,62 @@ def main(argv: Optional[List[str]] = None) -> int:
             _emit_json(report, grid)
             return ok_code
 
+        if args.command == "build-delta":
+            before_doc = _load_json_file(args.before_path)
+            after_doc = _load_json_file(args.after_path)
+            patch = build_reversible_delta(before_doc, after_doc, grid=grid)
+            if args.invert:
+                patch = invert_delta_patch(patch, grid=grid)
+            if args.output_path:
+                indent = grid.get_int("json_indent_spaces")
+                Path(args.output_path).write_text(
+                    json.dumps(patch, indent=indent, ensure_ascii=False, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+            _emit_json(patch, grid)
+            return ok_code
+
+        if args.command == "apply-delta":
+            doc = _load_json_file(args.document_path)
+            patch = _load_json_file(args.patch_path)
+            result = apply_delta_patch(doc, patch, invert=args.invert, grid=grid)
+            if args.output_path:
+                indent = grid.get_int("json_indent_spaces")
+                Path(args.output_path).write_text(
+                    json.dumps(result, indent=indent, ensure_ascii=False, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+            _emit_json(result, grid)
+            return ok_code
+
+        if args.command == "import-span-trace":
+            trace_raw = _load_json_file(args.trace_path)
+            tape = spans_to_tape(
+                trace_raw,
+                seed=args.seed,
+                engine_version=args.engine_version,
+                tick_rate_hz=args.tick_rate_hz,
+                grid=grid,
+            )
+            tape_dict = tape.to_dict()
+            if args.output_path:
+                indent = grid.get_int("json_indent_spaces")
+                Path(args.output_path).write_text(
+                    json.dumps(tape_dict, indent=indent, ensure_ascii=False, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+            _emit_json(tape_dict, grid)
+            return ok_code
+
     except TapeValidationError as exc:
         _emit_json({"valid": False, "error": str(exc)}, grid)
         return mismatch_code
-    except (BisectError, JcsCanonicalizationError, SnapshotDiffError, MigrationError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
+    except (BisectError, DeltaPatchError, JcsCanonicalizationError, SnapshotDiffError, MigrationError, TraceImportError, GridValidationError, FileNotFoundError, json.JSONDecodeError) as exc:
         _emit_json({"ok": False, "error": str(exc)}, grid, stream=sys.stderr)
         return err_code
 
     return err_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
