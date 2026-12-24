@@ -12,7 +12,7 @@
 - [src/replay_diff_kit/bisector.py](src/replay_diff_kit/bisector.py) & [src/replay_diff_kit/delta_patch.py](src/replay_diff_kit/delta_patch.py): Binary-search trace bisector and reversible JCS Delta patches.
 - [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Deterministic replay, RFC 8785 JCS, and bisection prior art references.
 
-## Related Open-Source & Free Hosted Resources
+## Related Open-Source Resources
 
 - [Computer-Use Set-of-Mark & JCS Journey Replay Studio](https://amarel-taylor-scott.github.io/playgrounds/computer-use-journey-studio/): Client-side browser playground for Set-of-Mark overlays, 0-100% analog confidence (70% default floor), and JCS replay tapes.
-- [Teleion Labs Free Remote Org Brain](https://app.teleionlabs.com/start): Free OAuth 2.1 Vector + Graph MCP Org Brain for multi-agent workflows.
+- [Teleion Labs](https://teleionlabs.com/): Your Org Brain is a combined graph and vector database that supercharges your bots and agents.

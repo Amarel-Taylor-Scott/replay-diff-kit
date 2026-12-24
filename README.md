@@ -106,10 +106,10 @@ node --test js/replay_tape.test.mjs js/jcs.test.mjs
 - `PureHelperContractGate`: `js/replay_tape.mjs` has no DOM/clock/random/network references and `package.json` keeps empty `dependencies`.
 - `ZeroEmDashGate`: prevents em-dash characters across source and documentation files.
 
-## Related Free Teleion Labs Ecosystem
+## Related Teleion Labs Ecosystem
 
 - [org-brain-generator (v0.11.0)](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Pure-stdlib MIT Analog `0-100` Epistemic Org Brain generator emitting RFC 8785 JCS `computer_use_tape.jsonl` journeys (`70%` default usable confidence floor).
-- [Teleion Labs 0-100 Analog Confidence & Contention Grader](https://teleionlabs.com/grader): Free continuous `0-100` epistemic confidence and contention evaluator.
+- [Teleion Labs 0-100 Analog Confidence & Contention Grader](https://teleionlabs.com/grader): Continuous `0-100` epistemic confidence and contention evaluator.
 - [SKILL.md](SKILL.md) | [llms.txt](llms.txt) | [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md)
 
 ## License
